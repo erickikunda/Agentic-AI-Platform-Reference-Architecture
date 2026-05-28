@@ -16,10 +16,12 @@ langchain-mcp-adapters>=0.1
 mcp>=1.2
 
 # retrieval
-llama-index-core>=0.12
-llama-index-vector-stores-postgres>=0.4
-llama-index-vector-stores-qdrant>=0.1.1
-llama-index-embeddings-openai>=0.3
+llama-index-core>=0.13.0,<0.15
+llama-index-vector-stores-postgres>=0.7.0
+llama-index-embeddings-openai>=0.5.0
+# llama-index-vector-stores-qdrant is omitted: its latest (0.1.4) requires
+# llama-index-core<0.11 which conflicts with postgres/embeddings. Install
+# separately only if switching VECTOR_BACKEND=qdrant.
 
 # db drivers
 psycopg[binary,pool]>=3.2

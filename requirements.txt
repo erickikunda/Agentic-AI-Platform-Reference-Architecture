@@ -1,0 +1,31 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+pydantic-settings>=2.6
+redis>=5.2
+
+# orchestration
+langgraph>=0.2.60
+langgraph-checkpoint-postgres>=2.0
+langchain-core>=0.3.25
+langchain-anthropic>=0.3
+langchain-openai>=0.2
+langchain-mcp-adapters>=0.1
+
+# mcp
+mcp>=1.2
+
+# retrieval
+llama-index-core>=0.12
+llama-index-vector-stores-postgres>=0.4
+llama-index-vector-stores-qdrant>=0.1.1
+llama-index-embeddings-openai>=0.3
+
+# db drivers
+psycopg[binary,pool]>=3.2
+qdrant-client>=1.12
+
+# observability
+opentelemetry-sdk>=1.29
+opentelemetry-exporter-otlp-proto-http>=1.29
+langfuse>=2.55

@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /srv
+RUN pip install "mcp>=1.2"
+COPY mcp_servers ./mcp_servers
+CMD ["python", "mcp_servers/search_server/server.py"]

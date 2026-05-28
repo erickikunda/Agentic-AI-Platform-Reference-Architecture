@@ -1,0 +1,19 @@
+# secrets
+.env
+*.env
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+
+# ide
+.idea/
+.vscode/
+
+# claude code
+.claude/

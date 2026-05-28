@@ -1,0 +1,64 @@
+# Kubernetes manifests (condensed). Key idea: API, workers, and MCP are separate
+# Deployments; workers autoscale on REDIS QUEUE DEPTH, not CPU, because agent load
+# is latency/IO-bound, not compute-bound.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agent-api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: agent-api } }
+  template:
+    metadata: { labels: { app: agent-api } }
+    spec:
+      containers:
+        - name: api
+          image: registry/agentic-app:latest
+          command: ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports: [{ containerPort: 8000 }]
+          envFrom: [{ secretRef: { name: agent-secrets } }]
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agent-worker }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: agent-worker } }
+  template:
+    metadata: { labels: { app: agent-worker } }
+    spec:
+      containers:
+        - name: worker
+          image: registry/agentic-app:latest
+          command: ["python", "-m", "app.workers.runner"]
+          envFrom: [{ secretRef: { name: agent-secrets } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mcp-search }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-search } }
+  template:
+    metadata: { labels: { app: mcp-search } }
+    spec:
+      containers:
+        - name: mcp
+          image: registry/agentic-mcp:latest
+          ports: [{ containerPort: 9000 }]
+---
+# Autoscale workers on queue depth via KEDA (Redis list length scaler).
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: { name: agent-worker-scaler }
+spec:
+  scaleTargetRef: { name: agent-worker }
+  minReplicaCount: 2
+  maxReplicaCount: 50
+  triggers:
+    - type: redis
+      metadata:
+        address: redis:6379
+        listName: "agent:runs"
+        listLength: "5"           # +1 replica per 5 queued jobs
